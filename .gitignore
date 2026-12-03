@@ -6,3 +6,6 @@ ssh/authorized_keys
 
 # macOS
 .DS_Store
+
+# Editor swap files
+*.swp
