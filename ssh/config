@@ -1,5 +1,7 @@
 # ── GitHub ────────────────────────────────────────────────────────────────────
-Host github.com
+# Only applies where the personal key exists, so it doesn't interfere with
+# machines that manage github.com keys another way (e.g. a work laptop).
+Match host github.com exec "test -f ~/.ssh/id_rsa"
   AddKeysToAgent yes
   IdentityFile   ~/.ssh/id_rsa
 

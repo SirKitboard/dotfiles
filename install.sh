@@ -35,23 +35,27 @@ backup_and_link() {
     mv "$dst" "$dst.bak"
   fi
   mkdir -p "$(dirname "$dst")"
-  if ln -sf "$src" "$dst"; then
+  if ln -sfn "$src" "$dst"; then
     info "Linked $label"
   else
     fail "Symlink $label"
   fi
 }
 
-# Makes $dst a real (untracked) file that sources $src from the repo, so
-# machine-specific additions (corp tooling, Ansible, dogbrew, etc.) land in
-# $dst instead of the repo. Existing content in $dst is preserved below the
-# source line.
-source_from_repo() {
-  local src="$1" dst="$2" label="${3:-$(basename "$dst")}"
-  local line="source \"$src\""
-  [[ -L "$dst" ]] && rm "$dst"
-  if grep -qxF "$line" "$dst" 2>/dev/null; then
-    skip "$label already sources repo"
+# Makes $dst a real (untracked) file that includes the repo's config, so
+# machine-specific additions (corp tooling, Ansible, dogbrew, `git config
+# --global`, etc.) land in $dst instead of the repo. Existing content in $dst
+# is preserved. Local settings always win over the repo's:
+#   position=top    → include first, local after   (zsh, git: last value wins)
+#   position=bottom → local first, include after   (ssh: first value wins)
+#
+# include_local_file DST LABEL POSITION MARKER_LINE INCLUDE_BLOCK
+#   MARKER_LINE: exact line whose presence means the include is already there
+include_local_file() {
+  local dst="$1" label="$2" position="$3" marker="$4" block="$5"
+  [[ -L "$dst" ]] && rm "$dst"   # old installs symlinked straight to the repo
+  if grep -qxF "$marker" "$dst" 2>/dev/null; then
+    skip "$label already includes repo config"
     return
   fi
   local existing=""
@@ -59,16 +63,50 @@ source_from_repo() {
     cp "$dst" "$dst.bak" && warn "Backed up $dst → $dst.bak"
     existing=$(cat "$dst")
   fi
+  mkdir -p "$(dirname "$dst")"
   if {
     echo "# Machine-local $label — not tracked. Shared config lives in the dotfiles repo."
-    echo "$line"
-    echo ""
-    echo "# ── Machine-specific config below ─────────────────────────────────────────────"
-    if [[ -n "$existing" ]]; then echo "$existing"; fi
+    if [[ "$position" == "top" ]]; then
+      echo "$block"
+      echo ""
+      echo "# ── Machine-specific config below ─────────────────────────────────────────────"
+      if [[ -n "$existing" ]]; then echo "$existing"; fi
+    else
+      echo ""
+      if [[ -n "$existing" ]]; then echo "$existing"; echo ""; fi
+      echo "# ── Shared config from the dotfiles repo (keep last: ssh uses first match) ────"
+      echo "$block"
+    fi
   } > "$dst.tmp" && mv "$dst.tmp" "$dst"; then
-    info "$label sources repo"
+    info "$label includes repo config"
   else
-    fail "$label source line"
+    fail "$label include"
+  fi
+}
+
+# Deep-merges repo JSON $src into a real (untracked) $dst. Keys the repo sets
+# win; anything else in $dst (added by apps or the machine) is kept. Re-run
+# install.sh to apply later repo changes.
+merge_json_into() {
+  local src="$1" dst="$2" label="${3:-$(basename "$dst")}"
+  [[ -L "$dst" ]] && rm "$dst"   # old installs symlinked straight to the repo
+  mkdir -p "$(dirname "$dst")"
+  if [[ ! -f "$dst" ]]; then
+    track "$label (new)" cp "$src" "$dst"
+    return
+  fi
+  if ! command -v jq &>/dev/null; then
+    fail "$label: jq not installed — can't merge"
+    return
+  fi
+  if jq -s '.[0] * .[1]' "$dst" "$src" > "$dst.tmp"; then
+    if cmp -s "$dst" "$dst.tmp"; then
+      rm "$dst.tmp"; skip "$label already up to date"
+    else
+      cp "$dst" "$dst.bak" && mv "$dst.tmp" "$dst" && info "$label merged (backup: $dst.bak)"
+    fi
+  else
+    rm -f "$dst.tmp"; fail "$label merge (invalid JSON?)"
   fi
 }
 
@@ -184,7 +222,14 @@ step_homebrew() {
 
 # ── 4. Homebrew Packages ──────────────────────────────────────────────────────
 step_brewfile() {
-  warn "Make sure you are signed into the Mac App Store first (required for mas/Xcode/iMovie etc.)"
+  if ask "Install Mac App Store apps (Xcode, iMovie, etc.)? Requires App Store sign-in."; then
+    unset HOMEBREW_DOTFILES_SKIP_MAS
+    warn "Make sure you are signed into the Mac App Store before continuing"
+  else
+    # Homebrew only passes HOMEBREW_* env vars through to the Brewfile
+    export HOMEBREW_DOTFILES_SKIP_MAS=1
+    skip "Mac App Store apps"
+  fi
 
   # brew bundle continues past individual failures; we capture the exit code
   # and also parse output to surface which specific packages failed
@@ -238,17 +283,27 @@ step_atuin() {
 
 # ── 8. Dotfile Symlinks ───────────────────────────────────────────────────────
 step_dotfiles() {
-  source_from_repo "$DOTFILES_DIR/zsh/.zshrc"             "$HOME/.zshrc"            ".zshrc"
-  source_from_repo "$DOTFILES_DIR/zsh/.zprofile"          "$HOME/.zprofile"         ".zprofile"
-  backup_and_link "$DOTFILES_DIR/zsh/.p10k.zsh"          "$HOME/.p10k.zsh"         ".p10k.zsh"
-  backup_and_link "$DOTFILES_DIR/git/.gitconfig"         "$HOME/.gitconfig"        ".gitconfig"
-  backup_and_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"      "nvim config"
-  backup_and_link "$DOTFILES_DIR/claude/settings.json"   "$HOME/.claude/settings.json" "claude settings"
-  backup_and_link "$DOTFILES_DIR/atuin/config.toml"     "$HOME/.atuin/config.toml"   "atuin config"
-
+  # Machine-local files that include the repo version (see include_local_file)
+  local f
+  for f in .zshrc .zprofile; do
+    include_local_file "$HOME/$f" "$f" top \
+      "source \"$DOTFILES_DIR/zsh/$f\"" \
+      "source \"$DOTFILES_DIR/zsh/$f\""
+  done
+  include_local_file "$HOME/.gitconfig" ".gitconfig" top \
+    "	path = $DOTFILES_DIR/git/.gitconfig" \
+    "$(printf '[include]\n\tpath = %s' "$DOTFILES_DIR/git/.gitconfig")"
   mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-  backup_and_link "$DOTFILES_DIR/ssh/config" "$HOME/.ssh/config" "ssh config"
+  include_local_file "$HOME/.ssh/config" "ssh config" bottom \
+    "Include $DOTFILES_DIR/ssh/config" \
+    "$(printf 'Match all\nInclude %s' "$DOTFILES_DIR/ssh/config")"
   chmod 600 "$HOME/.ssh/config"
+  merge_json_into "$DOTFILES_DIR/claude/settings.json" "$HOME/.claude/settings.json" "claude settings"
+
+  # Straight symlinks (nothing else writes to these)
+  backup_and_link "$DOTFILES_DIR/zsh/.p10k.zsh"          "$HOME/.p10k.zsh"         ".p10k.zsh"
+  backup_and_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"      "nvim config"
+  backup_and_link "$DOTFILES_DIR/atuin/config.toml"     "$HOME/.atuin/config.toml"   "atuin config"
 
   # Apply personal config values
   if [[ -n "$GIT_NAME" ]];  then track "git user.name"  git config --global user.name  "$GIT_NAME";  fi
