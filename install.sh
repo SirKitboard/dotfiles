@@ -165,6 +165,7 @@ backup_and_link "$DOTFILES_DIR/zsh/.p10k.zsh"          "$HOME/.p10k.zsh"        
 backup_and_link "$DOTFILES_DIR/git/.gitconfig"         "$HOME/.gitconfig"        ".gitconfig"
 backup_and_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"      "nvim config"
 backup_and_link "$DOTFILES_DIR/claude/settings.json"   "$HOME/.claude/settings.json" "claude settings"
+backup_and_link "$DOTFILES_DIR/atuin/config.toml"     "$HOME/.atuin/config.toml"   "atuin config"
 
 mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 backup_and_link "$DOTFILES_DIR/ssh/config" "$HOME/.ssh/config" "ssh config"

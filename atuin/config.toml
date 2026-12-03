@@ -1,0 +1,15 @@
+# Atuin config — full reference: https://docs.atuin.sh/configuration/config/
+# Anything not set here uses Atuin's default.
+
+search_mode = "daemon-fuzzy"
+
+# Enter puts the selected command in the prompt for editing instead of running it
+# (same as Tab).
+enter_accept = false
+
+[daemon]
+enabled = true
+autostart = true
+
+[threads]
+enabled = true
