@@ -217,7 +217,8 @@ track "Finder: show hidden files"     defaults write com.apple.finder AppleShowA
 track "Finder: show path bar"         defaults write com.apple.finder ShowPathbar -bool true
 track "Dock: auto-hide"               defaults write com.apple.dock autohide -bool true
 track "Dock: scale minimize"          defaults write com.apple.dock mineffect -string "scale"
-track "Screenshots: save to Desktop"  defaults write com.apple.screencapture location -string "$HOME/Desktop"
+mkdir -p "$HOME/Screenshots"
+track "Screenshots: save to Screenshots"  defaults write com.apple.screencapture location -string "$HOME/Screenshots"
 track "Trackpad: tap to click"        defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
 track "Rectangle: launch on login"    defaults write com.knollsoft.Rectangle launchOnLogin -bool true
 track "Rectangle: allow any shortcut" defaults write com.knollsoft.Rectangle allowAnyShortcut -bool true

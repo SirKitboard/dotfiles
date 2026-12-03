@@ -2,5 +2,6 @@
   "enabledPlugins": {
     "swift-lsp@claude-plugins-official": true
   },
+  "theme": "dark",
   "agentPushNotifEnabled": true
 }
