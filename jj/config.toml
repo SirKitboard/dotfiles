@@ -1,0 +1,4 @@
+# jj doesn't read git's user config, so set the identity here.
+[user]
+name = "Adi Balwani"
+email = "adi.balwani@datadoghq.com"

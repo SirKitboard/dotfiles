@@ -304,6 +304,14 @@ step_dotfiles() {
   backup_and_link "$DOTFILES_DIR/zsh/.p10k.zsh"          "$HOME/.p10k.zsh"         ".p10k.zsh"
   backup_and_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"      "nvim config"
   backup_and_link "$DOTFILES_DIR/atuin/config.toml"     "$HOME/.atuin/config.toml"   "atuin config"
+  backup_and_link "$DOTFILES_DIR/jj/config.toml"        "$HOME/.config/jj/config.toml" "jj config"
+
+  # One rules file for every coding agent (prefer jj over git, etc.)
+  backup_and_link "$DOTFILES_DIR/agents/AGENTS.md"      "$HOME/.agents/AGENTS.md"    "agent rules"
+  local agent_rules
+  for agent_rules in .claude/CLAUDE.md .codex/AGENTS.md .pi/agent/AGENTS.md; do
+    backup_and_link "$HOME/.agents/AGENTS.md" "$HOME/$agent_rules" "$agent_rules → agent rules"
+  done
 
   # Apply personal config values
   if [[ -n "$GIT_NAME" ]];  then track "git user.name"  git config --global user.name  "$GIT_NAME";  fi

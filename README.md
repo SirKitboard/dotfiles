@@ -87,6 +87,8 @@ dotfiles/
 | `git/.gitconfig` | `~/.gitconfig` |
 | `ssh/config` | `~/.ssh/config` |
 | `nvim/` | `~/.config/nvim` |
+| `jj/config.toml` | `~/.config/jj/config.toml` |
+| `agents/AGENTS.md` | `~/.agents/AGENTS.md`, linked again from `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` |
 | `vscode/settings.json` | `~/Library/Application Support/Code/User/settings.json` |
 | `vscode/keybindings.json` | `~/Library/Application Support/Code/User/keybindings.json` |
 
