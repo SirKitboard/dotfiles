@@ -8,8 +8,10 @@ pi (`~/.pi/agent/AGENTS.md`), which all link to `~/.agents/AGENTS.md`.
 - Use `jj` (Jujutsu) for version control: status, diff, log, commits,
   bookmarks, rebases, fetch and push. Use `git` only for what jj can't do
   (submodules, hooks, LFS, `git blame` if `jj file annotate` won't do).
-- In a git repo with no `.jj` folder, run `jj git init --colocate` first. It
-  keeps `.git`, so `git`, `gh` and other tools still work.
+- In a git repo with no `.jj` folder, run `jj-colocate` first, not
+  `jj git init --colocate`. It colocates the repo (`.git` stays, so `git`,
+  `gh` and other tools still work) and copies git's SSH commit-signing key
+  into the repo's jj config. Without it, jj pushes unsigned commits.
 - Commands that open an editor hang an agent. Always pass `-m` to
   `jj describe`, `jj commit`, `jj new` and `jj squash`. Never run `jj split`
   or interactive `jj resolve`.

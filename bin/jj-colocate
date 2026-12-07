@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# jj-colocate [path]: make a git repo a colocated jj repo, then copy its git
+# commit-signing setup into the repo's jj config. jj doesn't read git's signing
+# settings, and the right key can differ per repo (on workspaces, ddoghq remotes
+# use a different key), so this asks git from inside the repo.
+set -euo pipefail
+
+repo="$(git -C "${1:-.}" rev-parse --show-toplevel)"
+[[ -d "$repo/.jj" ]] || jj git init --colocate "$repo"
+
+if [[ "$(git -C "$repo" config gpg.format || true)" != ssh ]] ||
+  ! key="$(git -C "$repo" config user.signingkey)"; then
+  echo "jj-colocate: $repo is a jj repo; git has no SSH signing set up, so commits stay unsigned"
+  exit 0
+fi
+
+jjr() { jj -R "$repo" config set --repo "$@"; }
+jjr signing.backend ssh
+jjr signing.key "${key#key::}"   # git's "key::<public key>" form; jj takes the key itself
+if program="$(git -C "$repo" config gpg.ssh.program)"; then
+  jjr signing.backends.ssh.program "$program"
+fi
+# Sign my unsigned commits when pushing, not on every jj rewrite.
+jjr revsets.git-sign-on-push '~signed() & mine()'
+echo "jj-colocate: $repo is a jj repo; commits are signed on push with git's SSH key"

@@ -305,6 +305,7 @@ step_dotfiles() {
   backup_and_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"      "nvim config"
   backup_and_link "$DOTFILES_DIR/atuin/config.toml"     "$HOME/.atuin/config.toml"   "atuin config"
   backup_and_link "$DOTFILES_DIR/jj/config.toml"        "$HOME/.config/jj/config.toml" "jj config"
+  backup_and_link "$DOTFILES_DIR/bin/jj-colocate"        "$HOME/.local/bin/jj-colocate" "jj-colocate"
 
   # One rules file for every coding agent (prefer jj over git, etc.)
   backup_and_link "$DOTFILES_DIR/agents/AGENTS.md"      "$HOME/.agents/AGENTS.md"    "agent rules"
