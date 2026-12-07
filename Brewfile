@@ -14,7 +14,7 @@ brew "carapace"         # multi-shell completions
 # powerlevel10k installed via oh-my-zsh plugin, but font via cask below
 
 # --- Version Managers ---
-brew "nvm"
+brew "volta"            # Node + global JS tools; follows each project's pinned version
 brew "pyenv"
 brew "pyenv-virtualenv"
 

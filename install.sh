@@ -365,28 +365,23 @@ step_macos() {
 
 # ── 11. Node & Python ────────────────────────────────────────────────────────
 step_node() {
-  export NVM_DIR="$HOME/.nvm"
-  [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && source "/opt/homebrew/opt/nvm/nvm.sh"
-  if command -v nvm &>/dev/null; then
-    if nvm ls 24 &>/dev/null | grep -q "v24"; then
-      skip "Node 24 already installed"
-    else
-      track "Node 24 install" nvm install 24
-    fi
-    track "Node 24 set default" nvm alias default 24
-
-    local pkg
-    for pkg in "@google/gemini-cli" "puppeteer-core" "cf"; do
-      if npm list -g --depth=0 2>/dev/null | grep -q "${pkg##*/}"; then
-        skip "npm: $pkg (already installed) — updating..."
-        track "npm update: $pkg" npm install -g "$pkg"
-      else
-        track "npm install: $pkg" npm install -g "$pkg"
-      fi
-    done
-  else
-    fail "nvm not available — run 'nvm install 24' after restarting terminal"
+  # Volta comes from the Brewfile. It installs Node 24 as the default and the
+  # global CLIs, each pinned to the Node it was installed with.
+  export VOLTA_HOME="$HOME/.volta"; export PATH="$VOLTA_HOME/bin:$PATH"
+  if ! command -v volta &>/dev/null; then
+    fail "volta not available — run 'brew install volta', then re-run this step"
+    return
   fi
+  if [[ -n "$(volta list --default --format plain node 2>/dev/null)" ]]; then
+    skip "Volta default Node already set"
+  else
+    track "Node 24 install" volta install node@24
+  fi
+
+  local pkg
+  for pkg in "@google/gemini-cli" "cf"; do
+    track "volta install: $pkg" volta install "$pkg"
+  done
 }
 
 step_python() {
@@ -492,7 +487,7 @@ run_step "Atuin"                        step_atuin
 run_step "Dotfile Symlinks"             step_dotfiles
 run_step "VSCode Settings & Extensions" step_vscode
 run_step "macOS Defaults"               step_macos
-run_step "Node (nvm)"                   step_node
+run_step "Node (Volta)"                 step_node
 run_step "Python (pyenv)"               step_python
 run_step "Syncthing"                    step_syncthing
 run_step "Optional Apps"                step_optional_apps

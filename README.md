@@ -15,7 +15,7 @@ Adi's macOS developer environment. Run `install.sh` on a fresh Mac to get everyt
 | Fuzzy finder | [fzf](https://github.com/junegunn/fzf) |
 | Editor | Neovim ([LazyVim](https://lazyvim.github.io)) + VSCode / Cursor |
 | Git | git + gh CLI + GitKraken / GitHub Desktop |
-| Node | nvm (v24 default) |
+| Node | [Volta](https://volta.sh) (Node 24 default; follows each project's pinned version) |
 | Python | pyenv (3.13.3 default) |
 | Packages | Homebrew (see `Brewfile`) |
 | Window manager | [Rectangle](https://rectangleapp.com) |
@@ -44,7 +44,7 @@ The script is **idempotent** — safe to re-run. Existing files are backed up wi
 6. **Symlinks** — links all config files from this repo into their expected locations
 7. **VSCode** — links `settings.json` / `keybindings.json`, installs all extensions from `extensions.txt`
 8. **macOS defaults** — applies sensible system preferences (key repeat, Finder, Dock, etc.)
-9. **Node** — installs Node 24 via nvm and sets it as default
+9. **Node** — installs Node 24 via Volta as the default, plus global CLIs (`gemini`, `cf`)
 10. **Python** — installs Python 3.13.3 via pyenv and sets it as global
 
 ## File layout
