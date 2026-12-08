@@ -87,9 +87,9 @@ dotfiles/
 | `git/.gitconfig` | `~/.gitconfig` |
 | `ssh/config` | `~/.ssh/config` |
 | `nvim/` | `~/.config/nvim` |
-| `jj/config.toml` | `~/.config/jj/config.toml` |
 | `bin/jj-colocate` | `~/.local/bin/jj-colocate` (colocate a repo with jj and sign its commits on push with git's SSH key) |
-| `agents/AGENTS.md` | `~/.agents/AGENTS.md`, linked again from `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` |
+| `agents/general.md` | `~/.agents/rules.d/10-general.md`. General agent rules; `agents-rules` joins every file in `rules.d/` into `~/.agents/AGENTS.md`, which `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md` link to |
+| `bin/agents-rules` | `~/.local/bin/agents-rules`. Rebuilds `~/.agents/AGENTS.md`; re-run after editing a rules file |
 | `vscode/settings.json` | `~/Library/Application Support/Code/User/settings.json` |
 | `vscode/keybindings.json` | `~/Library/Application Support/Code/User/keybindings.json` |
 
@@ -130,3 +130,11 @@ brew bundle dump --force --file=~/Projects/dotfiles/Brewfile
 ```
 
 > Note: `brew bundle dump` will include all installed packages including dependencies. The hand-curated `Brewfile` in this repo only lists intentionally installed tools — prefer keeping it curated.
+
+## Work-specific config
+
+Job-specific agent rules and the jj identity live in a separate work dotfiles
+checkout and are never committed here. Put its path in
+`~/.config/work-dotfiles-dir` (one line) or `$WORK_DOTFILES_DIR`; `install.sh`
+links `.agents/rules.d/20-work.md` and `.config/jj/config.toml` from it. Without
+it, agents get the general rules only.

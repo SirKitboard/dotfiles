@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # jj-colocate [path]: make a git repo a colocated jj repo, then copy its git
 # commit-signing setup into the repo's jj config. jj doesn't read git's signing
-# settings, and the right key can differ per repo (on workspaces, ddoghq remotes
-# use a different key), so this asks git from inside the repo.
+# settings, and the right key can differ per repo (git may pick it by remote
+# URL), so this asks git from inside the repo.
 set -euo pipefail
 
 repo="$(git -C "${1:-.}" rev-parse --show-toplevel)"

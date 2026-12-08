@@ -304,11 +304,26 @@ step_dotfiles() {
   backup_and_link "$DOTFILES_DIR/zsh/.p10k.zsh"          "$HOME/.p10k.zsh"         ".p10k.zsh"
   backup_and_link "$DOTFILES_DIR/nvim"                   "$HOME/.config/nvim"      "nvim config"
   backup_and_link "$DOTFILES_DIR/atuin/config.toml"     "$HOME/.atuin/config.toml"   "atuin config"
-  backup_and_link "$DOTFILES_DIR/jj/config.toml"        "$HOME/.config/jj/config.toml" "jj config"
   backup_and_link "$DOTFILES_DIR/bin/jj-colocate"        "$HOME/.local/bin/jj-colocate" "jj-colocate"
+  backup_and_link "$DOTFILES_DIR/bin/agents-rules"       "$HOME/.local/bin/agents-rules" "agents-rules"
 
-  # One rules file for every coding agent (prefer jj over git, etc.)
-  backup_and_link "$DOTFILES_DIR/agents/AGENTS.md"      "$HOME/.agents/AGENTS.md"    "agent rules"
+  # Agent rules: general rules from this repo plus job-specific rules from a
+  # separate work dotfiles checkout, which is never committed here. Its path
+  # comes from $WORK_DOTFILES_DIR or ~/.config/work-dotfiles-dir (one line).
+  # The work dir also provides the jj identity (.config/jj/config.toml).
+  mkdir -p "$HOME/.agents/rules.d"
+  backup_and_link "$DOTFILES_DIR/agents/general.md" "$HOME/.agents/rules.d/10-general.md" "general agent rules"
+  local work_dir="${WORK_DOTFILES_DIR:-$(cat "$HOME/.config/work-dotfiles-dir" 2>/dev/null || true)}"
+  work_dir="${work_dir/#\~/$HOME}"
+  if [[ -n "$work_dir" && -d "$work_dir" ]]; then
+    [[ -f "$work_dir/.agents/rules.d/20-work.md" ]] &&
+      backup_and_link "$work_dir/.agents/rules.d/20-work.md" "$HOME/.agents/rules.d/20-work.md" "work agent rules"
+    [[ -f "$work_dir/.config/jj/config.toml" ]] &&
+      backup_and_link "$work_dir/.config/jj/config.toml" "$HOME/.config/jj/config.toml" "jj config (work)"
+  else
+    warn "No work dotfiles dir (set WORK_DOTFILES_DIR or ~/.config/work-dotfiles-dir); general agent rules only"
+  fi
+  track "Build agent rules" "$DOTFILES_DIR/bin/agents-rules"
   local agent_rules
   for agent_rules in .claude/CLAUDE.md .codex/AGENTS.md .pi/agent/AGENTS.md; do
     backup_and_link "$HOME/.agents/AGENTS.md" "$HOME/$agent_rules" "$agent_rules → agent rules"
