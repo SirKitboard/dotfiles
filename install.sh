@@ -320,6 +320,11 @@ step_dotfiles() {
       backup_and_link "$work_dir/.agents/rules.d/20-work.md" "$HOME/.agents/rules.d/20-work.md" "work agent rules"
     [[ -f "$work_dir/.config/jj/config.toml" ]] &&
       backup_and_link "$work_dir/.config/jj/config.toml" "$HOME/.config/jj/config.toml" "jj config (work)"
+    # On-demand guides that the work rules point agents to (ex: one per repo).
+    local guide
+    for guide in "$work_dir"/.agents/guides/*.md; do
+      [[ -f "$guide" ]] && backup_and_link "$guide" "$HOME/.agents/guides/$(basename "$guide")" "guide $(basename "$guide")"
+    done
   else
     warn "No work dotfiles dir (set WORK_DOTFILES_DIR or ~/.config/work-dotfiles-dir); general agent rules only"
   fi

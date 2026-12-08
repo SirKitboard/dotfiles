@@ -136,5 +136,5 @@ brew bundle dump --force --file=~/Projects/dotfiles/Brewfile
 Job-specific agent rules and the jj identity live in a separate work dotfiles
 checkout and are never committed here. Put its path in
 `~/.config/work-dotfiles-dir` (one line) or `$WORK_DOTFILES_DIR`; `install.sh`
-links `.agents/rules.d/20-work.md` and `.config/jj/config.toml` from it. Without
+links `.agents/rules.d/20-work.md`, `.config/jj/config.toml` and any on-demand guides in `.agents/guides/` from it. Without
 it, agents get the general rules only.

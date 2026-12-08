@@ -27,6 +27,10 @@ Biased toward caution over speed. For trivial tasks, use judgment.
 - Don't make unverified inferences (networking, infra ownership, who picked up work, and similar).
   If you lack evidence, say so.
 - When reviewing code, re-read the actual source before stating what a function does or doesn't support.
+- Answer code questions from the source before asking me or a reviewer: read the implementation,
+  search the tests, check the schema. Report findings with `file:line` evidence, not as questions.
+  Ask only for what the source can't tell you (intent, priorities, someone else's decision), and say
+  what you already checked.
 - Flag confidence level explicitly when correlating incidents or attributing activity to people.
 
 ## Scope Discipline
@@ -80,6 +84,8 @@ These override any default your tool has for crediting itself:
 - Write and edit files with your file-editing tools. Do NOT write file contents with shell
   heredocs or `echo > file`; shell redirects are only for saving the output of an actual command
   (ex: `curl ... > output.json`).
+- Plan and design docs written for a task (ex: under `docs/plans/`) don't belong in the final
+  commit. Delete them once the implementation is done, unless I ask to keep them.
 
 ## Version Control: use jj, not git
 
@@ -109,10 +115,24 @@ These override any default your tool has for crediting itself:
 - Resolve merge conflicts on the PR's own change, then re-check what the other side added (ex: new
   map or list entries from the default branch) before pushing.
 
-## PR Descriptions
+## Pull Requests
 
-- Concise and factual: short summary plus bullets of actual changes. No audit/context commentary,
-  test promises, or speculative claims.
+- Open PRs as drafts.
+- If the repo has a PR template, follow it exactly: don't rename, reorder, or drop its sections.
+  Without one, write a short summary plus bullets of the actual changes.
+- Concise and factual. Focus on what changed and why, from the user's or reviewer's point of view;
+  the diff shows how. No audit/context commentary, test promises, or speculative claims.
+- No planning-stage identifiers anywhere in a PR or commit: internal codenames, phase numbers
+  (`M2`, `W0.1`), or sequence labels (`PR1`, `part 2`). Refer to related PRs by their number or link.
+- No counts of tests, files, or other artifacts ("37 files changed", "12 test cases"); the diff and
+  CI show those. Mention testing only when it is the point of the change, guards non-obvious
+  behavior a reviewer wouldn't infer, or was deliberately skipped (say why).
+- QA or test instructions are manual steps a person runs, not commands CI already runs (`test`,
+  `lint`, `typecheck`). Include any feature flags needed.
+- Call out breaking changes and risks with a GitHub callout (`> [!WARNING]`), and use `<details>`
+  only for context a reviewer can safely skip.
+- Stacked PRs: each PR's diff contains only its own change, the base is the parent PR (not the
+  default branch), and the description notes what it's stacked on.
 - Render PR references as compact markdown links: `[repo#123](https://github.com/<owner>/<repo>/pull/123)`.
 - Don't use `#1`, `#2` as list numbering -- GitHub auto-links those to issues.
 - Don't mention bugs introduced and fixed within the same PR. They never escaped, so they're noise.
