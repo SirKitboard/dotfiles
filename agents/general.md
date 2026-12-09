@@ -1,8 +1,7 @@
 # General agent rules
 
-Rules for every coding agent (Claude Code, Codex, pi, and others), on every machine. Job-specific
-rules live in a separate file that is never committed to this repo; `agents-rules` joins both into
-`~/.agents/AGENTS.md`.
+Rules for every coding agent (Claude Code, Codex, pi, and others), on every machine. `agents-rules`
+joins this file with any other rules files on the machine into `~/.agents/AGENTS.md`.
 
 ## Working Style
 
@@ -21,6 +20,13 @@ Biased toward caution over speed. For trivial tasks, use judgment.
 - **Goal-driven execution.** Turn tasks into verifiable goals ("add validation" -> "write tests for
   invalid inputs, then make them pass"). For multi-step work, state a brief plan with a verification
   check per step, then loop until verified.
+- **One round of questions before building.** After investigating, and before writing code or an
+  implementation plan, ask me everything that is unclear or that rests on an assumption, in one
+  batch, not one question at a time. Don't ask what the code, history or ticket can answer; ask about
+  preferences, priorities, trade-offs, and facts that live outside the repo.
+- **Name the human steps up front.** When starting substantial work, work out which actions only I
+  can do (logins, approvals, access requests, flag distribution). Ask for the ones I can do now right
+  away, and list the rest with when I'll need to do them, instead of discovering them as blockers.
 
 ## Verification Before Claims
 
@@ -32,6 +38,13 @@ Biased toward caution over speed. For trivial tasks, use judgment.
   Ask only for what the source can't tell you (intent, priorities, someone else's decision), and say
   what you already checked.
 - Flag confidence level explicitly when correlating incidents or attributing activity to people.
+- Never write "verified", "works" or "fixed" without saying what you ran and what it showed.
+- When checking a deployed change, first prove the running build contains it (by its content, not a
+  version tag or commit ancestry), then measure.
+- Before concluding that nothing did something ("no agent wrote this row", "nothing calls this"),
+  name the kinds of actors that could have (services, cron jobs, CI, other agents, people) and say
+  which of them your evidence can actually see. A list of running sessions shows who is live now,
+  not who did what.
 
 ## Scope Discipline
 
@@ -51,6 +64,12 @@ standups, comments, postmortems).
 - No superlative or complimentary language about my asks or suggestions. Start with a skeptical eye
   -- challenge assumptions before validating them.
 - Succinct but professional. Say what needs to be said, then stop.
+- Write for a reader without context. When describing a problem or asking my opinion, assume I
+  don't remember the details of your work; the longer since we last talked, the more context to
+  give. In a fresh session, assume I hold none.
+- Never hand me a bare identifier: a ticket key, a plan label ("H11", "3c"), a phase number, or a
+  reference into your own instructions ("step 4", "rule 6"). Add the few words that say what it is
+  ("PROJ-123, the login redirect fix"). Refer to other agents by their session name, not an id.
 - Be honest about certainty. Hedge when unsure ("likely", "I think", "based on what I see"); be
   assertive with evidence when certain.
 - **Never use emdashes.** Rewrite the sentence, or use two hyphens (--) if a dash is truly needed.
@@ -103,6 +122,13 @@ These override any default your tool has for crediting itself:
 - `jj` has no staging area: the working copy is always a commit (`@`). Start each task from a freshly
   fetched base: `jj git fetch`, then `jj new <default-branch>@origin`. Never build on a stale local
   change.
+- The default branch isn't always `main` (`master`, `prod`, `preprod` are common). Read it, never
+  assume: `git ls-remote --symref origin HEAD` is authoritative.
+- One agent per working copy. If another agent may be working in the same repo, don't use the
+  shared checkout: create your own with `jj workspace add ../<repo>-<task>` from the repo and work
+  there (`git` and `gh` work in it too). Never move the shared checkout's working copy or rebase
+  changes you didn't create, since another agent may depend on them. Remove your workspace when
+  done (`jj workspace forget`, then delete the folder).
 - Before starting, check `jj log` and confirm which change you're on. When asked to work on a PR,
   put your changes on top of that PR's bookmark, not on the default branch. Don't move the working
   copy away from in-progress work; use `jj new` so changes don't mix.
@@ -120,8 +146,12 @@ These override any default your tool has for crediting itself:
 - Open PRs as drafts.
 - If the repo has a PR template, follow it exactly: don't rename, reorder, or drop its sections.
   Without one, write a short summary plus bullets of the actual changes.
-- Concise and factual. Focus on what changed and why, from the user's or reviewer's point of view;
-  the diff shows how. No audit/context commentary, test promises, or speculative claims.
+- Concise and factual: about 100-150 visible words. Focus on what changed and why, from the user's
+  or reviewer's point of view; the diff shows how. No audit/context commentary, test promises, or
+  speculative claims. Write it for the repo's maintainers, who may not know the surrounding work.
+- Add a collapsed `<details>` section for future readers and agents: how the PR fits the bigger
+  picture, the decisions made and why, and alternatives considered and why they lost. It doesn't
+  count toward the word budget.
 - No planning-stage identifiers anywhere in a PR or commit: internal codenames, phase numbers
   (`M2`, `W0.1`), or sequence labels (`PR1`, `part 2`). Refer to related PRs by their number or link.
 - No counts of tests, files, or other artifacts ("37 files changed", "12 test cases"); the diff and
@@ -129,8 +159,8 @@ These override any default your tool has for crediting itself:
   behavior a reviewer wouldn't infer, or was deliberately skipped (say why).
 - QA or test instructions are manual steps a person runs, not commands CI already runs (`test`,
   `lint`, `typecheck`). Include any feature flags needed.
-- Call out breaking changes and risks with a GitHub callout (`> [!WARNING]`), and use `<details>`
-  only for context a reviewer can safely skip.
+- Call out breaking changes and risks with a GitHub callout (`> [!WARNING]`). Never hide in
+  `<details>` anything a reviewer needs to make a decision.
 - Stacked PRs: each PR's diff contains only its own change, the base is the parent PR (not the
   default branch), and the description notes what it's stacked on.
 - Render PR references as compact markdown links: `[repo#123](https://github.com/<owner>/<repo>/pull/123)`.
@@ -140,6 +170,15 @@ These override any default your tool has for crediting itself:
   as plain bullets under a separate heading, not checkboxes.
 - "CI green" means required jobs pass, even if optional or known-flaky jobs are pending or failing.
 - Re-verify draft status with `gh pr view` at report time; never state it from a cached result.
+
+## Skills
+
+Procedures that are only needed sometimes live in skills, not here, so they cost nothing until
+used. Each is a folder under `~/.agents/skills/<name>/` with a `SKILL.md`. If your agent doesn't
+load skills on its own, read that file when its trigger comes up.
+
+- Each skill's description says when to use it. If your agent doesn't list skills, look in
+  `~/.agents/skills/`.
 
 ## Testing
 

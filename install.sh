@@ -307,27 +307,35 @@ step_dotfiles() {
   backup_and_link "$DOTFILES_DIR/bin/jj-colocate"        "$HOME/.local/bin/jj-colocate" "jj-colocate"
   backup_and_link "$DOTFILES_DIR/bin/agents-rules"       "$HOME/.local/bin/agents-rules" "agents-rules"
 
-  # Agent rules: general rules from this repo plus job-specific rules from a
-  # separate work dotfiles checkout, which is never committed here. Its path
-  # comes from $WORK_DOTFILES_DIR or ~/.config/work-dotfiles-dir (one line).
-  # The work dir also provides the jj identity (.config/jj/config.toml).
-  mkdir -p "$HOME/.agents/rules.d"
+  # Agent rules and skills. An optional overlay dir, named in $DOTFILES_OVERLAY or
+  # ~/.config/dotfiles-overlay (one line, untracked), adds more without being in
+  # this repo: .agents/rules.d/*.md, .agents/skills/<name>/, .config/jj/config.toml.
+  # Skills go in ~/.agents/skills/<name>/ (read by Codex and pi) and are linked
+  # again from ~/.claude/skills/<name> for Claude Code.
+  mkdir -p "$HOME/.agents/rules.d" "$HOME/.agents/skills" "$HOME/.claude/skills"
   backup_and_link "$DOTFILES_DIR/agents/general.md" "$HOME/.agents/rules.d/10-general.md" "general agent rules"
-  local work_dir="${WORK_DOTFILES_DIR:-$(cat "$HOME/.config/work-dotfiles-dir" 2>/dev/null || true)}"
-  work_dir="${work_dir/#\~/$HOME}"
-  if [[ -n "$work_dir" && -d "$work_dir" ]]; then
-    [[ -f "$work_dir/.agents/rules.d/20-work.md" ]] &&
-      backup_and_link "$work_dir/.agents/rules.d/20-work.md" "$HOME/.agents/rules.d/20-work.md" "work agent rules"
-    [[ -f "$work_dir/.config/jj/config.toml" ]] &&
-      backup_and_link "$work_dir/.config/jj/config.toml" "$HOME/.config/jj/config.toml" "jj config (work)"
-    # On-demand guides that the work rules point agents to (ex: one per repo).
-    local guide
-    for guide in "$work_dir"/.agents/guides/*.md; do
-      [[ -f "$guide" ]] && backup_and_link "$guide" "$HOME/.agents/guides/$(basename "$guide")" "guide $(basename "$guide")"
+  local overlay="${DOTFILES_OVERLAY:-$(cat "$HOME/.config/dotfiles-overlay" 2>/dev/null || true)}"
+  overlay="${overlay/#\~/$HOME}"
+  local skill_dirs=("$DOTFILES_DIR"/agents/skills/*/) rules_file
+  if [[ -n "$overlay" && -d "$overlay" ]]; then
+    for rules_file in "$overlay"/.agents/rules.d/*.md; do
+      [[ -f "$rules_file" ]] && backup_and_link "$rules_file" "$HOME/.agents/rules.d/$(basename "$rules_file")" "agent rules $(basename "$rules_file")"
     done
+    [[ -f "$overlay/.config/jj/config.toml" ]] &&
+      backup_and_link "$overlay/.config/jj/config.toml" "$HOME/.config/jj/config.toml" "jj config"
+    skill_dirs+=("$overlay"/.agents/skills/*/)
   else
-    warn "No work dotfiles dir (set WORK_DOTFILES_DIR or ~/.config/work-dotfiles-dir); general agent rules only"
+    skip "No dotfiles overlay (set DOTFILES_OVERLAY or ~/.config/dotfiles-overlay)"
   fi
+  local skill_dir skill
+  for skill_dir in "${skill_dirs[@]}"; do
+    [[ -f "$skill_dir/SKILL.md" ]] || continue
+    skill="$(basename "$skill_dir")"
+    backup_and_link "${skill_dir%/}" "$HOME/.agents/skills/$skill" "skill $skill"
+    backup_and_link "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill" "Claude skill $skill"
+  done
+  # Drop links left by older layouts (ex: ~/.agents/guides, now skills).
+  find "$HOME/.agents/guides" "$HOME/.agents/skills" "$HOME/.claude/skills" -maxdepth 1 -type l ! -exec test -e {} \; -delete 2>/dev/null || true
   track "Build agent rules" "$DOTFILES_DIR/bin/agents-rules"
   local agent_rules
   for agent_rules in .claude/CLAUDE.md .codex/AGENTS.md .pi/agent/AGENTS.md; do

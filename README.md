@@ -131,10 +131,11 @@ brew bundle dump --force --file=~/Projects/dotfiles/Brewfile
 
 > Note: `brew bundle dump` will include all installed packages including dependencies. The hand-curated `Brewfile` in this repo only lists intentionally installed tools — prefer keeping it curated.
 
-## Work-specific config
+## Overlay
 
-Job-specific agent rules and the jj identity live in a separate work dotfiles
-checkout and are never committed here. Put its path in
-`~/.config/work-dotfiles-dir` (one line) or `$WORK_DOTFILES_DIR`; `install.sh`
-links `.agents/rules.d/20-work.md`, `.config/jj/config.toml` and any on-demand guides in `.agents/guides/` from it. Without
-it, agents get the general rules only.
+Anything that shouldn't live in this repo can come from an overlay: a folder on
+that machine, named in `~/.config/dotfiles-overlay` (one line, untracked) or
+`$DOTFILES_OVERLAY`. `install.sh` links its `.agents/rules.d/*.md`,
+`.agents/skills/<name>/` and `.config/jj/config.toml` alongside this repo's, and
+`agents-rules` includes the extra rules files. Without an overlay, agents get the
+rules in this repo only.

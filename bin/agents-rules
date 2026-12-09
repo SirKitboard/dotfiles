@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # agents-rules: rebuild ~/.agents/AGENTS.md from ~/.agents/rules.d/*.md, in name
-# order (ex: 10-general.md, 20-work.md). Claude Code, Codex and pi link their
+# order (ex: 10-general.md, then any others). Claude Code, Codex and pi link their
 # global rules file to the result. Re-run after editing any source file.
 set -euo pipefail
 
