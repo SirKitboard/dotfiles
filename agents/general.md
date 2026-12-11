@@ -136,7 +136,16 @@ These override any default your tool has for crediting itself:
   repos.
 - **Never** rewrite commits that are already pushed to an open PR (`jj squash` into them,
   `jj describe` them, rebase them) unless I ask. Add new changes on top instead, so reviewers see
-  follow-ups.
+  follow-ups. The one exception is updating the base, below.
+- **Bring the default branch into a feature branch by rebasing, never by merging it in.**
+  `jj git fetch`, then `jj rebase -b <bookmark> -o <default-branch>@origin` (git:
+  `git rebase origin/<default-branch>`), so the branch stays a straight line with no "merge main"
+  commits. On an open PR, rebase only when it's needed (conflicts, a required newer base) or I ask,
+  push with `jj git push --bookmark <name>`, and say that you rebased.
+- **Feature branches land on the default branch as merge commits, not fast-forwards**, so each
+  branch stays visible in history. Prefer GitHub's "Create a merge commit" over squash or rebase
+  merges. If you merge locally (and only when I've asked you to merge): `git merge --no-ff`, or
+  `jj new <default-branch> <bookmark> -m "Merge <bookmark>"`.
 - Confirm rebase direction before running `jj rebase`.
 - Resolve merge conflicts on the PR's own change, then re-check what the other side added (ex: new
   map or list entries from the default branch) before pushing.
