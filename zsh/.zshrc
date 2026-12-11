@@ -41,5 +41,9 @@ eval "$(atuin init zsh)"
 # ── Cloudflare CLI completions ────────────────────────────────────────────────
 [[ -f "$HOME/.config/cf/completions/_cf.zsh" ]] && source "$HOME/.config/cf/completions/_cf.zsh"
 
+# ── Aliases ───────────────────────────────────────────────────────────────────
+alias vi='nvim'
+alias vim='nvim'
+
 # ── Powerlevel10k config ──────────────────────────────────────────────────────
 [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
