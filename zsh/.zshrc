@@ -45,5 +45,9 @@ eval "$(atuin init zsh)"
 alias vi='nvim'
 alias vim='nvim'
 
+# ── Options ───────────────────────────────────────────────────────────────────
+# A stray Ctrl+D (EOF) on an empty prompt doesn't close the shell; type `exit`.
+setopt IGNORE_EOF
+
 # ── Powerlevel10k config ──────────────────────────────────────────────────────
 [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
