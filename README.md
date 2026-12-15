@@ -90,6 +90,7 @@ dotfiles/
 | `bin/jj-colocate` | `~/.local/bin/jj-colocate` (colocate a repo with jj and sign its commits on push with git's SSH key) |
 | `agents/general.md` | `~/.agents/rules.d/10-general.md`. General agent rules; `agents-rules` joins every file in `rules.d/` into `~/.agents/AGENTS.md`, which `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md` link to |
 | `bin/agents-rules` | `~/.local/bin/agents-rules`. Rebuilds `~/.agents/AGENTS.md`; re-run after editing a rules file |
+| `agents/skills/` | `~/.agents/skills/<name>` (Codex, pi) and `~/.claude/skills/<name>` (Claude Code). `i-have-adhd`: ADHD-friendly answers, always on (adapted from Björn Marschollek, MIT) |
 | `tmux/style.conf` | `~/.config/tmux/style.conf`, sourced from the end of `~/.tmux.conf` (tabs on top, folder plus app title as tab labels) |
 | `vscode/settings.json` | `~/Library/Application Support/Code/User/settings.json` |
 | `vscode/keybindings.json` | `~/Library/Application Support/Code/User/keybindings.json` |

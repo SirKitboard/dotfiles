@@ -188,6 +188,9 @@ load skills on its own, read that file when its trigger comes up.
 
 - Each skill's description says when to use it. If your agent doesn't list skills, look in
   `~/.agents/skills/`.
+- `i-have-adhd`: **always on.** Load it (or read its file) before your first reply in every session,
+  and follow it for the rest of the session unless I say "stop adhd mode" or "normal mode". Where it
+  conflicts with the other rules here, those rules win; the response shape stays.
 
 ## Testing
 
