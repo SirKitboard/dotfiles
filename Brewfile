@@ -7,6 +7,7 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "fzf"
 brew "zoxide"           # smarter cd
+brew "tmux"             # terminal multiplexer (style: tmux/style.conf)
 brew "atuin"            # shell history sync
 brew "carapace"         # multi-shell completions
 

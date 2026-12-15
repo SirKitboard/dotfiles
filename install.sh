@@ -307,6 +307,19 @@ step_dotfiles() {
   backup_and_link "$DOTFILES_DIR/bin/jj-colocate"        "$HOME/.local/bin/jj-colocate" "jj-colocate"
   backup_and_link "$DOTFILES_DIR/bin/agents-rules"       "$HOME/.local/bin/agents-rules" "agents-rules"
 
+  # tmux: keep whatever ~/.tmux.conf another tool wrote and source the style
+  # from its end, so it overrides that file's own status bar settings.
+  backup_and_link "$DOTFILES_DIR/tmux/style.conf" "$HOME/.config/tmux/style.conf" "tmux style"
+  local tmux_line='source-file -q ~/.config/tmux/style.conf'
+  touch "$HOME/.tmux.conf"
+  if grep -qxF "$tmux_line" "$HOME/.tmux.conf"; then
+    skip "~/.tmux.conf already sources the tmux style"
+  elif printf '\n%s\n' "$tmux_line" >> "$HOME/.tmux.conf"; then
+    info "~/.tmux.conf sources the tmux style"
+  else
+    fail "tmux style line"
+  fi
+
   # Agent rules and skills. An optional overlay dir, named in $DOTFILES_OVERLAY or
   # ~/.config/dotfiles-overlay (one line, untracked), adds more without being in
   # this repo: .agents/rules.d/*.md, .agents/skills/<name>/, .config/jj/config.toml.
